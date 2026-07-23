@@ -2,118 +2,113 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, Phone, ArrowRight } from "lucide-react";
+import { Phone, ArrowRight, Menu, Home, Building2, Trees, Image as ImageIcon, Info, MessageSquare } from "lucide-react";
+import { NavBar } from "@/components/ui/tubelight-navbar";
+import { Sheet } from "@/components/ui/sheet";
 
-const NAV_LINKS = [
-  { name: "Home", href: "/" },
-  { name: "Projects", href: "/projects" },
-  { name: "About Us", href: "/about" },
-  { name: "Amenities", href: "/amenities" },
-  { name: "Gallery", href: "/gallery" },
-  { name: "Insights", href: "/blog" },
-  { name: "FAQs", href: "/faqs" },
-  { name: "Contact", href: "/contact" },
+const NAV_ITEMS = [
+  { name: "Home", url: "/", icon: Home },
+  { name: "Projects", url: "/projects", icon: Building2 },
+  { name: "Amenities", url: "/amenities", icon: Trees },
+  { name: "Gallery", url: "/gallery", icon: ImageIcon },
+  { name: "About", url: "/about", icon: Info },
+  { name: "Contact", url: "/contact", icon: MessageSquare },
 ];
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/60">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center space-x-3 group">
-          <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center group-hover:bg-amber-500 transition-colors">
-            <span className="text-amber-400 group-hover:text-zinc-950 font-serif font-bold text-xl transition-colors">A</span>
-          </div>
-          <div>
-            <span className="text-xl font-serif font-bold tracking-tight text-white block">AURA LANDMARKS</span>
-            <span className="text-[9px] tracking-widest text-amber-400/90 uppercase block -mt-1 font-mono">Ultra-Luxury Plotted Enclaves</span>
-          </div>
-        </Link>
-
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-8">
-          {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`text-xs uppercase tracking-wider font-medium transition-colors ${
-                  isActive ? "text-amber-400 font-semibold" : "text-zinc-300 hover:text-amber-400"
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Action Buttons */}
-        <div className="hidden lg:flex items-center space-x-4">
-          <a href="tel:+918000000000" className="flex items-center space-x-2 text-xs font-mono text-zinc-400 hover:text-white transition-colors">
-            <Phone className="w-3.5 h-3.5 text-amber-400" />
-            <span>+91 8000 000 000</span>
-          </a>
-          <Link
-            href="/contact"
-            className="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold uppercase tracking-wider transition-all flex items-center space-x-1.5 shadow-lg shadow-amber-500/20"
-          >
-            <span>Book Visit</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+    <>
+      {/* Top Header Bar */}
+      <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-xl border-b border-zinc-200/80 shadow-sm transition-all duration-300">
+        <div className="w-full px-4 sm:px-10 h-20 flex items-center justify-between">
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center space-x-3 group shrink-0">
+            <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-serif font-bold text-base transition-transform group-hover:scale-105 shadow-md shadow-black/10">
+              <span>SG</span>
+            </div>
+            <div>
+              <span className="text-lg sm:text-xl font-serif font-bold tracking-tight text-black block leading-tight">SUPRATH GOWDA</span>
+              <span className="text-[8px] sm:text-[9px] tracking-widest text-zinc-500 uppercase block font-mono">Ultra-Luxury Plotted Enclaves</span>
+            </div>
           </Link>
-          <Link
-            href="/admin"
-            className="px-3 py-2 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 text-xs font-mono transition-colors"
-          >
-            Admin
-          </Link>
-        </div>
 
-        {/* Mobile Hamburger Menu Toggle */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden p-2 text-zinc-300 hover:text-white focus:outline-none"
-          aria-label="Toggle Menu"
-        >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+          {/* Right Header Controls (Desktop Phone & CTA + Mobile Hamburger) */}
+          <div className="flex items-center space-x-3 sm:space-x-5 shrink-0">
+            <a href="tel:+918000000000" className="hidden lg:flex items-center space-x-2 text-xs font-mono text-zinc-600 hover:text-black transition-colors">
+              <Phone className="w-3.5 h-3.5 text-black" />
+              <span>+91 8000 000 000</span>
+            </a>
 
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="lg:hidden bg-zinc-950 border-b border-zinc-800 px-6 py-6 space-y-4">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              onClick={() => setIsOpen(false)}
-              className="block text-sm uppercase tracking-wider text-zinc-300 hover:text-amber-400 py-1"
-            >
-              {link.name}
-            </Link>
-          ))}
-          <div className="pt-4 border-t border-zinc-900 flex flex-col space-y-3">
             <Link
               href="/contact"
-              onClick={() => setIsOpen(false)}
-              className="w-full py-3 text-center rounded-full bg-amber-500 text-zinc-950 font-semibold text-xs uppercase tracking-wider"
+              className="hidden sm:flex px-5 py-2.5 rounded-full bg-black hover:bg-zinc-800 text-white text-xs font-bold uppercase tracking-wider transition-all items-center space-x-2 shadow-lg shadow-black/10"
             >
-              Book Site Visit
+              <span>Book Visit</span>
+              <ArrowRight className="w-3.5 h-3.5 text-white" />
             </Link>
-            <Link
-              href="/admin"
-              onClick={() => setIsOpen(false)}
-              className="w-full py-2.5 text-center rounded-full border border-zinc-800 text-zinc-400 text-xs font-mono"
+
+            {/* Mobile Drawer Trigger (Visible on screens < 768px) */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors"
+              aria-label="Toggle Menu"
             >
-              Admin CMS Dashboard
-            </Link>
+              <Menu className="w-5 h-5" />
+            </button>
           </div>
         </div>
-      )}
-    </header>
+      </header>
+
+      {/* Tubelight Floating Nav (Visible on Medium+ Screens) */}
+      <div className="hidden md:block">
+        <NavBar items={NAV_ITEMS} />
+      </div>
+
+      {/* Mobile Drawer Sheet */}
+      <Sheet
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="SUPRATH GOWDA"
+        side="right"
+      >
+        <div className="space-y-6 pt-4">
+          <div className="space-y-2">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 block">Navigation Menu</span>
+            <nav className="flex flex-col space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.url}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center space-x-3 px-4 py-3.5 rounded-2xl hover:bg-zinc-100 text-black font-serif font-bold text-lg transition-colors"
+                >
+                  <item.icon className="w-5 h-5 text-black" />
+                  <span>{item.name}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="pt-6 border-t border-zinc-100 space-y-4">
+            <Link
+              href="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full py-3.5 rounded-full bg-black text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center space-x-2 shadow-lg"
+            >
+              <span>Book Priority Visit</span>
+              <ArrowRight className="w-4 h-4 text-white" />
+            </Link>
+
+            <div className="text-center text-xs font-mono text-zinc-500 pt-2">
+              <span>+91 8000 000 000</span>
+              <br />
+              <span>concierge@suprathgowda.com</span>
+            </div>
+          </div>
+        </div>
+      </Sheet>
+    </>
   );
 }

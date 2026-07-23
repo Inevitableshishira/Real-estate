@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ShimmerButton } from "@/components/ui/ShimmerButton";
-import { Compass, ShieldCheck, MapPin, Layers, CheckCircle2, PhoneCall, Filter, Sparkles } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Compass, ShieldCheck, MapPin, Layers, PhoneCall, Sparkles, Lock, CheckCircle2 } from "lucide-react";
 
 interface Plot {
   id: string;
@@ -15,7 +17,7 @@ interface Plot {
   category: "Standard" | "Corner Premium" | "Park Facing";
 }
 
-const PLOTS: Plot[] = [
+const INITIAL_PLOTS: Plot[] = [
   { id: "101", number: "Plot 101", size: "1,200 sq.ft", dimensions: "30' x 40'", facing: "East Facing", price: "₹1.08 Cr", status: "Available", category: "Standard" },
   { id: "102", number: "Plot 102", size: "1,500 sq.ft", dimensions: "30' x 50'", facing: "North Facing", price: "₹1.35 Cr", status: "Available", category: "Standard" },
   { id: "103", number: "Plot 103", size: "2,400 sq.ft", dimensions: "40' x 60'", facing: "East Corner", price: "₹2.28 Cr", status: "Reserved", category: "Corner Premium" },
@@ -26,21 +28,69 @@ const PLOTS: Plot[] = [
   { id: "108", number: "Plot 108", size: "3,000 sq.ft", dimensions: "50' x 60'", facing: "North East Corner", price: "₹2.85 Cr", status: "Available", category: "Corner Premium" },
 ];
 
-const LAYOUT_STAGES = [
-  { step: "01", title: "Topography & Land Survey", desc: "Drone GIS mapping and soil load bearing analysis." },
-  { step: "02", title: "Perimeter Security & Grand Gate", desc: "10ft compound wall with 3-tier RFID access entry." },
-  { step: "03", title: "100% Concealed Underground Grid", desc: "Power cables, fiber optic, and sewage lines buried underground." },
-  { step: "04", title: "60ft Arterial Asphalted Avenues", desc: "Heavy-load paved roads with rainwater drainage channels." },
-  { step: "05", title: "Clubhouse & Central Park", desc: "30,000 sq.ft luxury amenity hub & botanical gardens." },
-  { step: "06", title: "RERA Plot Handover & Registration", desc: "Individual khata & immediate villa construction clearance." }
-];
-
 export function InteractiveMasterplanHero() {
-  const [selectedPlot, setSelectedPlot] = useState<Plot>(PLOTS[0]);
+  const [plots, setPlots] = useState<Plot[]>(INITIAL_PLOTS);
+  const [selectedPlot, setSelectedPlot] = useState<Plot>(INITIAL_PLOTS[0]);
   const [filterCategory, setFilterCategory] = useState<string>("All");
-  const [activeStage, setActiveStage] = useState(3);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  const filteredPlots = PLOTS.filter((plot) => {
+  // Form State for Plot Hold
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [holdSuccess, setHoldSuccess] = useState<string | null>(null);
+  const [holdError, setHoldError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/masterplan")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.plots) {
+          setPlots(data.plots);
+          if (data.plots.length > 0) setSelectedPlot(data.plots[0]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handlePlotHoldSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setHoldError(null);
+    setHoldSuccess(null);
+
+    try {
+      const res = await fetch("/api/masterplan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plotId: selectedPlot.id,
+          plotNumber: selectedPlot.number,
+          buyerName,
+          buyerPhone,
+          buyerEmail,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setHoldError(data.error || "Failed to reserve plot. Please try again.");
+      } else {
+        setHoldSuccess(data.message);
+        setPlots((prev) =>
+          prev.map((p) => (p.id === selectedPlot.id ? { ...p, status: "Reserved" } : p))
+        );
+        setSelectedPlot((prev) => ({ ...prev, status: "Reserved" }));
+      }
+    } catch (err) {
+      setHoldError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredPlots = plots.filter((plot) => {
     if (filterCategory === "All") return true;
     if (filterCategory === "Available") return plot.status === "Available";
     if (filterCategory === "Corner") return plot.category === "Corner Premium";
@@ -48,55 +98,52 @@ export function InteractiveMasterplanHero() {
   });
 
   return (
-    <section className="relative w-full bg-zinc-950 text-white py-16 px-6 md:px-16 overflow-hidden">
-      {/* Background Subtle Radar Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-25 pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto space-y-16 relative z-10">
-        {/* Hero Headline */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-zinc-900 pb-12">
-          <div className="space-y-4 max-w-3xl">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono uppercase tracking-widest">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Interactive Plotted Masterplan Experience</span>
+    <section className="relative w-full bg-zinc-50 text-black py-16 md:py-24 px-4 sm:px-8 md:px-16 overflow-hidden border-b border-zinc-200/80">
+      <div className="max-w-7xl mx-auto space-y-12 md:space-y-16 relative z-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8 border-b border-zinc-200 pb-8 md:pb-12">
+          <div className="space-y-3 max-w-3xl">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white border border-zinc-200 shadow-sm text-zinc-700 text-xs font-mono uppercase tracking-widest font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-black" />
+              <span>Interactive Plotted Masterplan Inspector</span>
             </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white tracking-tight leading-tight">
-              Aura Sovereign <span className="text-amber-400">Plotted Enclave</span>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-black tracking-tight leading-tight">
+              Suprath Sovereign <span className="text-zinc-600 font-normal italic">Plotted Enclave</span>
             </h1>
-            <p className="text-zinc-400 font-light text-base md:text-lg leading-relaxed">
-              Explore Bangalore's finest BDA/RERA-approved villa plot layout. Click any plot boundary on the masterplan below to inspect dimensions, orientation, pricing, and live availability.
+            <p className="text-zinc-600 font-light text-sm sm:text-base leading-relaxed">
+              Explore Bangalore's finest BDA/RERA-approved villa plot layout. Touch or click any plot boundary to inspect dimensions, facing, pricing, and live backend reservation locks.
             </p>
           </div>
 
           <div className="flex flex-col space-y-3 shrink-0">
             <ShimmerButton onClick={() => window.location.href = "/contact"}>
-              <PhoneCall className="w-4 h-4" />
+              <PhoneCall className="w-4 h-4 text-white" />
               <span>Book Priority Plot Selection</span>
             </ShimmerButton>
-            <span className="text-[11px] font-mono text-zinc-500 text-center">📍 Devanahalli Airport Corridor • RERA PRM/KA/2026/109</span>
+            <span className="text-[11px] font-mono text-zinc-500 text-center">Devanahalli Airport Corridor • RERA PRM/KA/2026/109</span>
           </div>
         </div>
 
-        {/* Interactive Masterplan View Container */}
+        {/* Masterplan Inspector & Controls */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Masterplan Map View (Left Column) */}
-          <div className="lg:col-span-8 rounded-3xl bg-zinc-900/90 border border-zinc-800 p-6 space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-md">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-4">
+          {/* Masterplan Grid View */}
+          <div className="lg:col-span-8 rounded-3xl bg-white border border-zinc-200/80 p-4 sm:p-6 space-y-6 shadow-xl shadow-zinc-900/5 relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
               <div className="flex items-center space-x-2">
-                <Layers className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-serif font-bold text-white uppercase tracking-wider">Aerial Layout Map (Interactive Drone Grid)</span>
+                <Layers className="w-4 h-4 text-black" />
+                <span className="text-xs font-serif font-bold text-black uppercase tracking-wider">Aerial Layout Grid</span>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex items-center space-x-2">
+              {/* Filter Pills */}
+              <div className="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0">
                 {["All", "Available", "Corner"].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setFilterCategory(cat)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-mono transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all whitespace-nowrap ${
                       filterCategory === cat
-                        ? "bg-amber-500 text-zinc-950 font-bold"
-                        : "bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-800"
+                        ? "bg-black text-white font-bold shadow-md"
+                        : "bg-zinc-100 text-zinc-600 hover:text-black hover:bg-zinc-200"
                     }`}
                   >
                     {cat}
@@ -105,21 +152,13 @@ export function InteractiveMasterplanHero() {
               </div>
             </div>
 
-            {/* Simulated Plotted Layout Canvas / Grid */}
-            <div className="relative w-full h-[400px] rounded-2xl bg-zinc-950 border border-zinc-800/80 overflow-hidden flex flex-col justify-between p-6">
-              {/* Layout Road System Background Graphic */}
-              <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#b88a44_1px,transparent_1px)] [background-size:16px_16px]" />
-              
-              {/* Road Labels */}
-              <div className="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+            {/* Plotted Layout Canvas */}
+            <div className="relative w-full min-h-[380px] rounded-2xl bg-zinc-900 text-white border border-zinc-800 p-4 sm:p-6 flex flex-col justify-between shadow-inner">
+              <div className="text-center py-1 rounded-full bg-zinc-800 border border-zinc-700 text-[10px] font-mono text-zinc-300 mb-4">
                 60FT MAIN ARTERIAL BOULEVARD
               </div>
-              <div className="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 px-3 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-400">
-                40FT NORTH AVENUE
-              </div>
 
-              {/* Interactive Plots Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10 my-auto">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-auto">
                 {filteredPlots.map((plot) => {
                   const isSelected = selectedPlot.id === plot.id;
                   const isAvailable = plot.status === "Available";
@@ -129,109 +168,174 @@ export function InteractiveMasterplanHero() {
                     <button
                       key={plot.id}
                       onClick={() => setSelectedPlot(plot)}
-                      className={`p-4 rounded-xl border text-left transition-all duration-300 flex flex-col justify-between relative overflow-hidden group ${
+                      className={`p-3.5 sm:p-4 rounded-xl border text-left transition-all duration-300 flex flex-col justify-between relative overflow-hidden group ${
                         isSelected
-                          ? "bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/20 scale-[1.03]"
+                          ? "bg-white text-black border-white shadow-xl scale-[1.03]"
                           : isAvailable
-                          ? "bg-zinc-900/90 border-zinc-800 hover:border-amber-500/60 hover:bg-zinc-800/60"
+                          ? "bg-zinc-900 border-zinc-700 hover:border-white hover:bg-zinc-800 text-white"
                           : isReserved
-                          ? "bg-zinc-900/40 border-amber-900/30 opacity-75"
-                          : "bg-zinc-950 border-zinc-900 opacity-40 cursor-not-allowed"
+                          ? "bg-zinc-950 border-zinc-800 opacity-60 text-zinc-400"
+                          : "bg-black border-zinc-900 opacity-30 cursor-not-allowed text-zinc-500"
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className={`text-xs font-mono font-bold ${isSelected ? "text-amber-400" : "text-white"}`}>
+                        <span className={`text-xs font-mono font-bold ${isSelected ? "text-black" : "text-zinc-200"}`}>
                           {plot.number}
                         </span>
-                        <span className={`w-2 h-2 rounded-full ${isAvailable ? "bg-emerald-400" : isReserved ? "bg-amber-500" : "bg-zinc-600"}`} />
+                        <span className={`w-2.5 h-2.5 rounded-full ${isSelected ? "bg-black" : isAvailable ? "bg-emerald-400" : isReserved ? "bg-amber-400" : "bg-zinc-700"}`} />
                       </div>
 
                       <div className="mt-3 space-y-0.5">
-                        <span className="text-[10px] font-mono text-zinc-400 block">{plot.dimensions}</span>
-                        <span className="text-[11px] font-semibold text-amber-300 block">{plot.price}</span>
+                        <span className={`text-[10px] font-mono block ${isSelected ? "text-zinc-600" : "text-zinc-400"}`}>{plot.dimensions}</span>
+                        <span className={`text-xs font-semibold block ${isSelected ? "text-black font-bold" : "text-white"}`}>{plot.price}</span>
                       </div>
-
-                      {isSelected && (
-                        <div className="absolute inset-0 border-2 border-amber-400 rounded-xl pointer-events-none animate-pulse" />
-                      )}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Legend Bar */}
-              <div className="flex items-center space-x-6 text-[11px] font-mono text-zinc-400 pt-4 border-t border-zinc-900 z-10">
+              <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-zinc-400 pt-4 border-t border-zinc-800 mt-4">
                 <span className="flex items-center space-x-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /><span>Available Plot</span></span>
-                <span className="flex items-center space-x-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500" /><span>Reserved</span></span>
-                <span className="flex items-center space-x-1.5"><span className="w-2.5 h-2.5 rounded-full bg-zinc-600" /><span>Registered/Sold</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" /><span>Reserved</span></span>
+                <span className="flex items-center space-x-1.5"><span className="w-2.5 h-2.5 rounded-full bg-zinc-700" /><span>Registered/Sold</span></span>
               </div>
             </div>
           </div>
 
-          {/* Plot Inspector Sidebar (Right Column) */}
-          <div className="lg:col-span-4 rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-6 shadow-xl">
+          {/* Plot Details Card */}
+          <div className="lg:col-span-4 rounded-3xl bg-white border border-zinc-200/80 p-6 space-y-6 shadow-xl shadow-zinc-900/5">
             <div className="space-y-1">
-              <span className="text-[10px] font-mono text-amber-400 uppercase tracking-widest">Selected Plot Details</span>
-              <h3 className="text-2xl font-serif font-bold text-white">{selectedPlot.number}</h3>
+              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">Plot Inspection</span>
+              <h3 className="text-2xl font-serif font-bold text-black">{selectedPlot.number}</h3>
             </div>
 
-            <div className="space-y-4 divide-y divide-zinc-800 text-xs font-mono">
+            <div className="space-y-3 divide-y divide-zinc-100 text-xs font-mono">
               <div className="pt-2 flex justify-between">
-                <span className="text-zinc-400">Dimensions:</span>
-                <span className="text-white font-semibold">{selectedPlot.dimensions} ({selectedPlot.size})</span>
+                <span className="text-zinc-500">Dimensions:</span>
+                <span className="text-black font-semibold">{selectedPlot.dimensions} ({selectedPlot.size})</span>
               </div>
               <div className="pt-3 flex justify-between">
-                <span className="text-zinc-400">Orientation:</span>
-                <span className="text-amber-400 font-semibold">{selectedPlot.facing}</span>
+                <span className="text-zinc-500">Orientation:</span>
+                <span className="text-black font-semibold">{selectedPlot.facing}</span>
               </div>
               <div className="pt-3 flex justify-between">
-                <span className="text-zinc-400">Category:</span>
-                <span className="text-white font-semibold">{selectedPlot.category}</span>
-              </div>
-              <div className="pt-3 flex justify-between">
-                <span className="text-zinc-400">Status:</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/30">
-                  {selectedPlot.status}
-                </span>
+                <span className="text-zinc-500">Category:</span>
+                <span className="text-black font-semibold">{selectedPlot.category}</span>
               </div>
               <div className="pt-3 flex justify-between items-center">
-                <span className="text-zinc-400">Investment Price:</span>
-                <span className="text-xl font-serif font-bold text-amber-400">{selectedPlot.price}</span>
+                <span className="text-zinc-500">Status:</span>
+                <Badge
+                  variant={
+                    selectedPlot.status === "Available"
+                      ? "available"
+                      : selectedPlot.status === "Reserved"
+                      ? "reserved"
+                      : "sold"
+                  }
+                >
+                  {selectedPlot.status}
+                </Badge>
+              </div>
+              <div className="pt-3 flex justify-between items-center">
+                <span className="text-zinc-500">Investment Price:</span>
+                <span className="text-2xl font-serif font-bold text-black">{selectedPlot.price}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2 text-xs font-light text-zinc-400">
-              <p className="flex items-center space-x-1.5 text-white font-medium">
-                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+            <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-2 text-xs font-light text-zinc-600">
+              <p className="flex items-center space-x-1.5 text-black font-medium">
+                <ShieldCheck className="w-4 h-4 text-black shrink-0" />
                 <span>Immediate Khata & Villa Registration</span>
               </p>
-              <p>Includes pre-connected underground electricity line, water meter, and fiber optic connection at plot boundary.</p>
+              <p>Pre-connected underground electricity line, water meter, and fiber optic connection at plot boundary.</p>
             </div>
 
-            <ShimmerButton onClick={() => window.location.href = "/contact"} className="w-full">
-              <span>Hold Plot {selectedPlot.number} Now</span>
-            </ShimmerButton>
-          </div>
-        </div>
-
-        {/* Development Timeline (Land to Plotted Layout) */}
-        <div className="space-y-8 pt-8">
-          <div className="space-y-2">
-            <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block">Standard Operating Procedure</span>
-            <h2 className="text-3xl font-serif font-bold text-white">How We Transform Raw Acreage into Luxury Layouts</h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {LAYOUT_STAGES.map((stg, i) => (
-              <div key={i} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3 hover:border-amber-500/40 transition-colors">
-                <span className="text-2xl font-mono font-bold text-amber-400 block">{stg.step}</span>
-                <h3 className="text-lg font-serif font-bold text-white">{stg.title}</h3>
-                <p className="text-xs font-light text-zinc-400 leading-relaxed">{stg.desc}</p>
-              </div>
-            ))}
+            {selectedPlot.status === "Available" ? (
+              <ShimmerButton onClick={() => setModalOpen(true)} className="w-full">
+                <Lock className="w-4 h-4 text-white" />
+                <span>Hold {selectedPlot.number} via Backend</span>
+              </ShimmerButton>
+            ) : (
+              <button disabled className="w-full py-3.5 rounded-full bg-zinc-200 text-zinc-500 font-bold text-xs uppercase cursor-not-allowed">
+                Plot {selectedPlot.status}
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Plot Hold Modal Dialog */}
+      <Dialog
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={`Lock Reservation for ${selectedPlot.number}`}
+        description={`Secure ${selectedPlot.dimensions} (${selectedPlot.price}) for 48 hours.`}
+      >
+        {holdSuccess ? (
+          <div className="space-y-4 py-4 text-center">
+            <CheckCircle2 className="w-12 h-12 text-black mx-auto" />
+            <p className="text-sm font-semibold text-black">{holdSuccess}</p>
+            <button
+              onClick={() => {
+                setHoldSuccess(null);
+                setModalOpen(false);
+              }}
+              className="px-6 py-2.5 rounded-full bg-black text-white text-xs font-bold uppercase"
+            >
+              Done
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handlePlotHoldSubmit} className="space-y-4">
+            {holdError && (
+              <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-mono">
+                {holdError}
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono uppercase text-zinc-500">Buyer Full Name *</label>
+              <input
+                required
+                type="text"
+                value={buyerName}
+                onChange={(e) => setBuyerName(e.target.value)}
+                placeholder="e.g. Vikramaditya Rao"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 text-xs text-black focus:outline-none focus:border-black"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono uppercase text-zinc-500">Phone Number *</label>
+              <input
+                required
+                type="tel"
+                value={buyerPhone}
+                onChange={(e) => setBuyerPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 text-xs text-black focus:outline-none focus:border-black"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono uppercase text-zinc-500">Email Address *</label>
+              <input
+                required
+                type="email"
+                value={buyerEmail}
+                onChange={(e) => setBuyerEmail(e.target.value)}
+                placeholder="buyer@example.com"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 text-xs text-black focus:outline-none focus:border-black"
+              />
+            </div>
+
+            <button
+              disabled={loading}
+              type="submit"
+              className="w-full py-3.5 rounded-full bg-black text-white font-bold text-xs uppercase tracking-wider hover:bg-zinc-800 transition-colors shadow-lg"
+            >
+              {loading ? "Locking Plot in Backend..." : "Confirm 48-Hour Plot Hold"}
+            </button>
+          </form>
+        )}
+      </Dialog>
     </section>
   );
 }

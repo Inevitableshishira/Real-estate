@@ -1,23 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Playfair_Display, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SmoothScrolling } from "@/components/SmoothScrolling";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
+  variable: "--font-sans",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-serif",
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
-  title: "Aura Landmarks | Luxury Plotted Developments & Estates",
-  description: "RERA-approved luxury plotted villa developments in Bangalore. Premium infrastructure, clear titles, and generational appreciation.",
+  title: "Suprath Gowda | Luxury Plotted Developments & Estates",
+  description: "RERA-approved ultra-luxury villa plot layout developer in Bangalore growth corridors. Engineered for generational wealth.",
 };
 
 export default function RootLayout({
@@ -26,17 +30,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-zinc-950 text-white font-sans">
-        <SmoothScrolling>
-          <Navbar />
-          <div className="flex-grow">{children}</div>
-          <Footer />
-        </SmoothScrolling>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${geistMono.variable}`}>
+      <body className="bg-white text-black font-sans antialiased min-h-screen flex flex-col selection:bg-black selection:text-white">
+        <Navbar />
+        <div className="flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );

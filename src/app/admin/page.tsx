@@ -1,103 +1,98 @@
-import React from "react";
-import Link from "next/link";
-import { Users, Building, FileText, TrendingUp, Search, Filter, ShieldCheck, Mail, Phone } from "lucide-react";
+"use client";
+
+import React, { useState } from "react";
+import { Users, Building2, TrendingUp, DollarSign, Search, ShieldCheck } from "lucide-react";
 
 const LEADS = [
-  { id: "LD-1092", name: "Dr. Anirudh Mehta", email: "anirudh.m@example.com", phone: "+91 98450 11223", project: "Aura Sovereign Enclave", plotSize: "4,000 sq.ft", status: "Site Visit Scheduled", date: "20 min ago" },
-  { id: "LD-1091", name: "Suresh & Priya Nambiar (NRI)", email: "suresh.n@dubai.ae", phone: "+971 50 123 4567", project: "The Celestial Estate", plotSize: "5,000 sq.ft", status: "Legal Verification", date: "1 hour ago" },
-  { id: "LD-1090", name: "Kavita Deshpande", email: "kavita.d@example.com", phone: "+91 99001 44556", project: "Aura Crest Meadows", plotSize: "2,400 sq.ft", status: "New Enquiry", date: "3 hours ago" },
-  { id: "LD-1089", name: "Rohan Varma", email: "rohan.v@example.com", phone: "+91 97312 88990", project: "Aura Sovereign Enclave", plotSize: "1,200 sq.ft", status: "Token Deposit Done", date: "Yesterday" }
+  { id: "LD-1092", name: "Dr. Anirudh Mehta", email: "anirudh.m@example.com", phone: "+91 98450 11223", project: "Suprath Sovereign Enclave", plotSize: "4,000 sq.ft", status: "Site Visit Scheduled", date: "20 min ago" },
+  { id: "LD-1091", name: "Vikramaditya Rao (NRI - Singapore)", email: "v.rao@example.sg", phone: "+65 9123 4567", project: "The Celestial Estate", plotSize: "5,000 sq.ft", status: "Legal Verification", date: "1 hour ago" },
+  { id: "LD-1090", name: "Kavita Deshpande", email: "kavita.d@example.com", phone: "+91 99001 44556", project: "Suprath Crest Meadows", plotSize: "2,400 sq.ft", status: "New Enquiry", date: "3 hours ago" },
+  { id: "LD-1089", name: "Rohan Varma", email: "rohan.v@example.com", phone: "+91 97312 88990", project: "Suprath Sovereign Enclave", plotSize: "1,200 sq.ft", status: "Token Deposit Done", date: "Yesterday" }
 ];
 
-export default function AdminDashboardPage() {
+export default function AdminDashboard() {
+  const [search, setSearch] = useState("");
+
+  const filteredLeads = LEADS.filter(
+    (l) => l.name.toLowerCase().includes(search.toLowerCase()) || l.project.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div className="py-12 px-6 md:px-16 max-w-7xl mx-auto space-y-12">
-      {/* Admin Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-zinc-800">
+    <div className="py-12 px-6 md:px-16 max-w-7xl mx-auto space-y-10 text-black bg-white">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-8">
         <div>
-          <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block">CMS & CRM Platform</span>
-          <h1 className="text-3xl md:text-5xl font-serif font-bold text-white tracking-tight">
-            Admin Management Console
-          </h1>
+          <span className="text-zinc-500 font-mono text-xs uppercase tracking-widest block font-semibold">Internal Operations</span>
+          <h1 className="text-3xl font-serif font-bold text-black">Suprath Gowda Admin Console</h1>
         </div>
-        <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white">
-            Export Leads (CSV)
-          </button>
-          <button className="px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-xs uppercase tracking-wider">
-            + New Project
-          </button>
+        <div className="flex items-center space-x-2 font-mono text-xs">
+          <span className="px-3.5 py-1 rounded-full bg-zinc-100 text-black font-semibold border border-zinc-200">Role: Portfolio Administrator</span>
         </div>
       </div>
 
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      {/* KPI Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { icon: Users, label: "Total Qualified Leads", value: "148", change: "+12% this week" },
-          { icon: Building, label: "Active Developments", value: "3", change: "100% RERA Verified" },
-          { icon: FileText, label: "Site Visit Requests", value: "42", change: "18 pending approval" },
-          { icon: TrendingUp, label: "Gross Interest Value", value: "₹245 Cr", change: "High NRI conversion" }
-        ].map((metric, idx) => (
-          <div key={idx} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
-            <div className="flex items-center justify-between text-amber-400">
-              <metric.icon className="w-5 h-5" />
-              <span className="text-[10px] font-mono text-zinc-500">{metric.change}</span>
+          { label: "Active Enquiries", val: "142", icon: Users, change: "+12% this week" },
+          { label: "Site Visits Scheduled", val: "28", icon: Building2, change: "8 today" },
+          { label: "Tokens Deposited", val: "₹1.45 Cr", icon: DollarSign, change: "4 plots locked" },
+          { label: "Plot Inventory Left", val: "34%", icon: TrendingUp, change: "High demand" }
+        ].map((kpi, idx) => (
+          <div key={idx} className="p-6 rounded-3xl bg-zinc-50 border border-zinc-200/80 shadow-md shadow-zinc-900/5 space-y-3">
+            <div className="flex items-center justify-between text-black">
+              <span className="text-xs font-mono text-zinc-500 uppercase">{kpi.label}</span>
+              <kpi.icon className="w-5 h-5 text-black" />
             </div>
-            <span className="text-3xl font-serif font-bold text-white block">{metric.value}</span>
-            <span className="text-xs text-zinc-400 font-mono uppercase tracking-wider block">{metric.label}</span>
+            <span className="text-3xl font-serif font-bold text-black block">{kpi.val}</span>
+            <span className="text-[11px] font-mono text-zinc-600 block">{kpi.change}</span>
           </div>
         ))}
       </div>
 
-      {/* CRM Lead Table */}
-      <div className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h2 className="text-2xl font-serif font-bold text-white">Recent Buyer & Investor Leads</h2>
-          <div className="flex items-center space-x-3">
-            <div className="relative">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search leads..."
-                className="pl-9 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none"
-              />
-            </div>
-            <button className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white">
-              <Filter className="w-4 h-4" />
-            </button>
+      {/* Lead CRM Table */}
+      <div className="rounded-3xl bg-white border border-zinc-200/80 shadow-xl shadow-zinc-900/5 p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h2 className="text-xl font-serif font-bold text-black">Recent Plot Enquiries</h2>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search leads..."
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-zinc-50 border border-zinc-200 text-xs text-black focus:outline-none focus:border-black"
+            />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-zinc-950 text-zinc-400 font-mono uppercase text-[10px] border-b border-zinc-800">
-              <tr>
-                <th className="p-4">Lead ID</th>
-                <th className="p-4">Buyer Name</th>
-                <th className="p-4">Contact</th>
-                <th className="p-4">Project</th>
-                <th className="p-4">Plot Size</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Time</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs font-mono">
+            <thead>
+              <tr className="border-b border-zinc-200 text-zinc-500">
+                <th className="pb-3 font-semibold">LEAD ID</th>
+                <th className="pb-3 font-semibold">BUYER NAME</th>
+                <th className="pb-3 font-semibold">PROJECT INTERESTED</th>
+                <th className="pb-3 font-semibold">PLOT SIZE</th>
+                <th className="pb-3 font-semibold">STATUS</th>
+                <th className="pb-3 font-semibold">TIMESTAMP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
-              {LEADS.map((lead) => (
-                <tr key={lead.id} className="hover:bg-zinc-800/40 transition-colors">
-                  <td className="p-4 font-mono text-amber-400">{lead.id}</td>
-                  <td className="p-4 font-semibold text-white">{lead.name}</td>
-                  <td className="p-4 space-y-0.5">
-                    <div className="flex items-center space-x-1"><Mail className="w-3 h-3 text-zinc-500" /><span>{lead.email}</span></div>
-                    <div className="flex items-center space-x-1"><Phone className="w-3 h-3 text-zinc-500" /><span>{lead.phone}</span></div>
+            <tbody className="divide-y divide-zinc-100">
+              {filteredLeads.map((lead) => (
+                <tr key={lead.id} className="hover:bg-zinc-50 transition-colors">
+                  <td className="py-4 text-black font-semibold">{lead.id}</td>
+                  <td className="py-4">
+                    <span className="text-black font-semibold block">{lead.name}</span>
+                    <span className="text-[10px] text-zinc-500">{lead.phone}</span>
                   </td>
-                  <td className="p-4 text-zinc-300">{lead.project}</td>
-                  <td className="p-4 font-mono">{lead.plotSize}</td>
-                  <td className="p-4">
-                    <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-mono">
+                  <td className="py-4 text-zinc-700">{lead.project}</td>
+                  <td className="py-4 text-zinc-700">{lead.plotSize}</td>
+                  <td className="py-4">
+                    <span className="px-3 py-1 rounded-full bg-black text-white font-bold text-[10px]">
                       {lead.status}
                     </span>
                   </td>
-                  <td className="p-4 font-mono text-zinc-500">{lead.date}</td>
+                  <td className="py-4 text-zinc-500">{lead.date}</td>
                 </tr>
               ))}
             </tbody>

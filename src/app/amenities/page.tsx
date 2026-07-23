@@ -1,5 +1,10 @@
+"use client";
+
 import React from "react";
 import { Zap, ShieldAlert, Trees, Waves, Dumbbell, Sparkles, Trophy, Coffee } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { BackgroundGrid } from "@/components/ui/21st-background-grid";
 
 const AMENITIES = [
   {
@@ -54,31 +59,31 @@ const AMENITIES = [
 
 export default function AmenitiesPage() {
   return (
-    <div className="py-16 px-6 md:px-16 max-w-7xl mx-auto space-y-16">
+    <BackgroundGrid className="py-12 sm:py-16 px-4 sm:px-8 md:px-16 max-w-7xl mx-auto space-y-12 sm:space-y-16">
       {/* Header */}
-      <div className="space-y-4 max-w-3xl">
-        <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block">World-Class Lifestyle</span>
-        <h1 className="text-4xl md:text-6xl font-serif font-bold text-white tracking-tight">
+      <div className="space-y-3 max-w-3xl">
+        <Badge variant="outline" className="mb-2">World-Class Lifestyle</Badge>
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-black tracking-tight">
           Unrivaled Amenities & Infrastructure
         </h1>
-        <p className="text-zinc-400 font-light text-lg leading-relaxed">
-          Every Aura Landmarks community is built around an expansive luxury clubhouse and private recreational facilities.
+        <p className="text-zinc-600 font-light text-sm sm:text-lg leading-relaxed">
+          Every Suprath Gowda community is built around an expansive luxury clubhouse and private recreational facilities.
         </p>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
         {AMENITIES.map((item, idx) => (
-          <div key={idx} className="p-8 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4 hover:border-amber-500/50 transition-all duration-300 group">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-zinc-950 transition-colors">
+          <Card key={idx} className="p-6 sm:p-8 space-y-4 hover:border-black hover:-translate-y-1 transition-all duration-300 group">
+            <div className="w-12 h-12 rounded-2xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition-colors">
               <item.icon className="w-6 h-6" />
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400/80 block">{item.cat}</span>
-            <h3 className="text-xl font-serif font-bold text-white group-hover:text-amber-400 transition-colors">{item.title}</h3>
-            <p className="text-zinc-400 text-xs font-light leading-relaxed">{item.desc}</p>
-          </div>
+            <Badge variant="secondary">{item.cat}</Badge>
+            <h3 className="text-xl font-serif font-bold text-black group-hover:text-zinc-700 transition-colors">{item.title}</h3>
+            <p className="text-zinc-600 text-xs font-light leading-relaxed">{item.desc}</p>
+          </Card>
         ))}
       </div>
-    </div>
+    </BackgroundGrid>
   );
 }

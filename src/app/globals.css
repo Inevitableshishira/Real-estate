@@ -47,15 +47,15 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   
-  /* Custom Brand Tokens */
-  --color-ink: #111315;
-  --color-soft-black: #1B1D20;
-  --color-ivory: #F7F4EF;
+  /* Custom Brand Tokens - Monochrome Luxury Palette */
+  --color-ink: #000000;
+  --color-soft-black: #09090B;
+  --color-ivory: #F4F4F5;
   --color-warm-white: #FFFFFF;
-  --color-gold: #B88A44;
-  --color-olive: #59624C;
-  --color-clay: #A8663A;
-  --color-muted-text: #6F716F;
+  --color-gold: #FFFFFF;
+  --color-olive: #A1A1AA;
+  --color-clay: #27272A;
+  --color-muted-text: #71717A;
 }
 
 :root {
